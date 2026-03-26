@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page">
+        <header class="hero small-hero">
+            <div>
+                <p class="eyebrow">Club summary page</p>
+                <h1>Bilance</h1>
+                <p class="lead">Pārskats par visiem saglabātajiem budžeta ierakstiem rozā, vieglā un draudzīgā stilā.</p>
+            </div>
+            <img class="hero-character" src="https://cdn.prod.website-files.com/61166a7cfab35c725ac774a8/61166a7cfab35c7ce5c77589_Monika-hc-724.png" alt="Monika">
+            <a class="nav-link" href="{{ url_for('index') }}">Atpakaļ uz sākumu</a>
+        </header>
+
+        <section class="cards">
+            <article class="card accent-income">
+                <p>Kopējie ienākumi</p>
+                <strong>{{ "%.2f"|format(kopsavilkums.ienakumi) }} €</strong>
+            </article>
+            <article class="card accent-expense">
+                <p>Kopējie izdevumi</p>
+                <strong>{{ "%.2f"|format(kopsavilkums.izdevumi) }} €</strong>
+            </article>
+            <article class="card accent-balance">
+                <p>Pašreizējā bilance</p>
+                <strong>{{ "%.2f"|format(kopsavilkums.bilance) }} €</strong>
+            </article>
+        </section>
+
+        <section class="panel">
+            <h2>Statistika</h2>
+            <p>Kopējais ierakstu skaits: <strong>{{ dati|length }}</strong></p>
+            <p>Bilance ir pozitīva, ja ienākumi ir lielāki par izdevumiem.</p>
+        </section>
+    </div>
+</body>
+</html>

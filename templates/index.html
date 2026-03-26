@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budžeta plānotājs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Literature Club edition</p>
+                <h1>Budžeta plānotājs</h1>
+                <p class="lead">Pievieno ienākumus un izdevumus, seko līdzi bilancei un glabā datus CSV failā maigā, rotaļīgā klubistabas stilā.</p>
+            </div>
+            <a class="nav-link" href="{{ url_for('bilance_lapa') }}">Skatīt bilanci</a>
+        </header>
+
+        <section class="cards">
+            <article class="card accent-income">
+                <p>Ienākumi</p>
+                <strong>{{ "%.2f"|format(kopsavilkums.ienakumi) }} €</strong>
+            </article>
+            <article class="card accent-expense">
+                <p>Izdevumi</p>
+                <strong>{{ "%.2f"|format(kopsavilkums.izdevumi) }} €</strong>
+            </article>
+            <article class="card accent-balance">
+                <p>Bilance</p>
+                <strong>{{ "%.2f"|format(kopsavilkums.bilance) }} €</strong>
+            </article>
+        </section>
+
+        <section class="character-showcase">
+            <article class="character-card sayori">
+                <img src="https://cdn.prod.website-files.com/61166a7cfab35c725ac774a8/61166a7cfab35c78c1c7758c_Sayori-hc-724.png" alt="Sayori">
+                <div>
+                    <h3>Sayori</h3>
+                    <p>Silts un priecīgs akcents lapas sākumam.</p>
+                </div>
+            </article>
+            <article class="character-card natsuki">
+                <img src="https://cdn.prod.website-files.com/61166a7cfab35c725ac774a8/61166a7cfab35c5164c7756b_Natsuki-hc-724.png" alt="Natsuki">
+                <div>
+                    <h3>Natsuki</h3>
+                    <p>Spilgts rozā raksturs pogām un kartītēm.</p>
+                </div>
+            </article>
+            <article class="character-card yuri">
+                <img src="https://cdn.prod.website-files.com/61166a7cfab35c725ac774a8/61166a7cfab35c91e4c7758b_Yuri-hc-724.png" alt="Yuri">
+                <div>
+                    <h3>Yuri</h3>
+                    <p>Mierīgāks līdzsvars tekstiem un kopsavilkumam.</p>
+                </div>
+            </article>
+            <article class="character-card monika">
+                <img src="https://cdn.prod.website-files.com/61166a7cfab35c725ac774a8/61166a7cfab35c7ce5c77589_Monika-hc-724.png" alt="Monika">
+                <div>
+                    <h3>Monika</h3>
+                    <p>Kluba vadītājas akcents bilances sadaļai.</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="layout">
+            <div class="panel">
+                <h2>Pievienot ierakstu</h2>
+                <p class="panel-note">Katrs ieraksts ir kā mazs dienas piezīmju fragments par tavu budžetu.</p>
+                {% if kluda %}
+                    <div class="alert">{{ kluda }}</div>
+                {% endif %}
+                <form method="post" action="{{ url_for('pievienot') }}" class="form-grid">
+                    <label>
+                        Tips
+                        <select name="tips" required>
+                            <option value="Ienākums">Ienākums</option>
+                            <option value="Izdevums">Izdevums</option>
+                        </select>
+                    </label>
+                    <label>
+                        Summa
+                        <input type="text" name="summa" placeholder="Piemēram, 125.50" required>
+                    </label>
+                    <label class="full-width">
+                        Apraksts
+                        <input type="text" name="apraksts" placeholder="Alga, pārtika, transports..." required>
+                    </label>
+                    <label>
+                        Datums
+                        <input type="date" name="datums" value="{{ sodien }}" required>
+                    </label>
+                    <button type="submit" class="primary-btn">Pievienot</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Filtrēšana</h2>
+                <p class="panel-note">Atrodi ierakstus pēc tipa vai konkrēta datuma.</p>
+                <form method="get" action="{{ url_for('index') }}" class="form-grid compact">
+                    <label>
+                        Tips
+                        <select name="tips">
+                            <option value="Visi" {% if aktivais_filtrs == "Visi" %}selected{% endif %}>Visi</option>
+                            <option value="Ienākums" {% if aktivais_filtrs == "Ienākums" %}selected{% endif %}>Ienākumi</option>
+                            <option value="Izdevums" {% if aktivais_filtrs == "Izdevums" %}selected{% endif %}>Izdevumi</option>
+                        </select>
+                    </label>
+                    <label>
+                        Datums
+                        <input type="date" name="datums" value="{{ aktivais_datums }}">
+                    </label>
+                    <button type="submit" class="secondary-btn">Filtrēt</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Ieraksti</h2>
+            {% if dati %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tips</th>
+                                <th>Apraksts</th>
+                                <th>Datums</th>
+                                <th>Summa</th>
+                                <th>Darbība</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ieraksta_id, ier in dati %}
+                                <tr>
+                                    <td>
+                                        <span class="tag {{ 'income' if ier.tips == 'Ienākums' else 'expense' }}">
+                                            {{ ier.tips }}
+                                        </span>
+                                    </td>
+                                    <td>{{ ier.apraksts }}</td>
+                                    <td>{{ ier.datums }}</td>
+                                    <td>{{ "%.2f"|format(ier.summa) }} €</td>
+                                    <td>
+                                        <form method="post" action="{{ url_for('dzest', ieraksta_id=ieraksta_id) }}">
+                                            <button type="submit" class="danger-btn">Dzēst</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-state">Pašlaik nav neviena ieraksta. Pievieno pirmo ienākumu vai izdevumu.</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
